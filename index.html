@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#17253a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><title>Costa Libre</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;--panel:#132337ed;--border:#ffffff3d;--accent:#ffda7c}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17253a;color:#fff;overscroll-behavior:none}
+#game,#game canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none}
+.pn,#hud,#status,#help,#world-hud,#challenge,#zone-banner{background:var(--panel);border:1px solid var(--border);border-radius:14px}
+.bt{min-height:32px;padding:0 10px;border:1px solid var(--border);border-radius:9px;background:#233952;color:#fff;font:700 .78rem system-ui,sans-serif}
+.bt.on{background:#517d86}
+#hud,#status,#help{position:absolute;margin:0;pointer-events:none}
+#hud{top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));padding:10px 14px;min-width:175px}
+.brand{display:block;letter-spacing:.12em;font-size:.85rem}.brand small{display:block;margin-top:2px;color:#a9d8db;font-size:.62rem}
+.speed{color:var(--accent);font-variant-numeric:tabular-nums}.speed output{font-size:clamp(2rem,6vw,3.2rem);font-weight:850}.speed span{font-size:.85rem}
+.scores{display:flex;gap:12px;font-size:.8rem}.scores output{font-weight:750}
+#status{top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));max-width:min(46vw,360px);padding:8px 11px;font-size:.81rem;color:#f9f1d9}
+#help{bottom:14px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:8px 12px;text-align:center;font-size:.8rem}
+#world-hud{position:absolute;right:max(12px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 74px);display:grid;gap:4px;width:176px;padding:7px;font-size:.73rem;font-variant-numeric:tabular-nums}
+#compass{color:var(--accent);text-align:center;font-weight:750}#zone-name{text-align:center;font-weight:750}
+#minimap{display:block;width:100%;aspect-ratio:1;border-radius:7px}#waypoint{color:#ffda7c}#surface,#qa-state{color:#bbd5df}
+#map-toggle{justify-self:end}
+@media (max-width:580px),(max-height:470px){#world-hud{width:124px;font-size:.65rem}}
+@media (max-height:390px){#world-hud{top:62px;width:112px}#minimap{width:64px;justify-self:center}}
+#menu-btn,#pause-btn{position:absolute;left:max(12px,env(safe-area-inset-left))}
+#menu-btn{top:calc(max(12px,env(safe-area-inset-top)) + 134px)}#pause-btn{top:calc(max(12px,env(safe-area-inset-top)) + 170px)}
+#mission-hud{position:absolute;left:max(12px,env(safe-area-inset-left));top:calc(max(12px,env(safe-area-inset-top)) + 208px);max-width:min(52vw,300px);padding:7px 10px;font-size:.76rem;line-height:1.35;pointer-events:none}
+#perf{position:absolute;left:8px;bottom:58px;max-width:90vw;padding:6px;border-radius:7px;font:11px system-ui;pointer-events:none;z-index:15}
+.touch #perf{bottom:150px}
+#challenge{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 4px);left:50%;transform:translateX(-50%);padding:8px 14px;font-weight:750;font-size:.9rem;pointer-events:none;text-align:center;max-width:60vw}
+#zone-banner{position:absolute;top:26%;left:50%;transform:translateX(-50%);padding:12px 22px;text-align:center;pointer-events:none;font-size:clamp(1rem,4vw,1.6rem);font-weight:800;letter-spacing:.08em}
+#zone-banner small{display:block;color:var(--accent);font-size:.6em;letter-spacing:0}
+#dialog{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);width:min(94vw,460px);padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:#0f1b2cf2;z-index:12}
+#dialog h3{margin:0 0 4px;color:var(--accent)}#dialog p{margin:0 0 10px;font-size:.92rem;line-height:1.35}
+.dlg-btns{display:flex;gap:6px;flex-wrap:wrap}.dlg-btns button{flex:1;min-height:40px}.dlg-btns button:disabled{opacity:.4}
+.sheet{position:fixed;top:5%;left:50%;transform:translateX(-50%);width:min(96vw,560px);max-height:88dvh;overflow:auto;padding:10px 12px;border:1px solid var(--border);border-radius:14px;background:#0f1b2cf5;z-index:25;font-size:.85rem}
+#menu-main{z-index:30}
+.sheet .mh{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.sheet .tabs{display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap}
+.sheet .row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid #ffffff1a}
+.sheet select,.sheet input[type=range]{max-width:48%;min-height:30px}.sheet small{color:#a9c0cf}
+.sheet pre{white-space:pre-wrap;font:inherit;font-size:.78rem;background:#0006;padding:6px;border-radius:7px}
+.zrow{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin-bottom:7px;font-size:.8rem}.zrow i{grid-column:1/-1;display:block;height:5px;border-radius:3px;background:#ffffff22}
+.zrow i b{display:block;height:100%;border-radius:3px;background:var(--accent)}.zrow.off{opacity:.45}
+#touch{display:none;position:absolute;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));justify-content:space-between;align-items:end;gap:8px;pointer-events:none}
+#stick,#touch button{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+#stick{flex:0 0 auto;position:relative;width:clamp(78px,25vw,114px);aspect-ratio:1;border-radius:50%;border:2px solid #ffffff70;background:#132337a8}
+#knob{position:absolute;top:50%;left:50%;width:42%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:#ffda7c;box-shadow:0 2px 8px #0007;pointer-events:none}
+.buttons{display:grid;grid-template-columns:repeat(4,auto);gap:5px}
+#touch button{min-height:40px;padding:3px 6px;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:#fff;font:700 .68rem system-ui,sans-serif}
+#touch button.active{background:#517d86}#touch .jump{grid-column:span 2;background:#ffda7c;color:#17253a}
+.touch #touch{display:flex}.touch #help{display:none}
+body::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 62%,#0006 100%)}
+#load{position:fixed;inset:0;z-index:50;background:#17253a;display:grid;place-content:center;gap:12px;text-align:center}
+#load h1{margin:0;letter-spacing:.2em}.bar{width:min(80vw,320px);height:10px;border-radius:5px;background:#ffffff22;overflow:hidden}
+#loadbar{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+#err{position:fixed;left:8px;right:8px;bottom:8px;z-index:60;max-height:40vh;overflow:auto;margin:0;padding:8px;background:#5a1620ee;border-radius:8px;font:12px/1.35 monospace;white-space:pre-wrap}
+</style></head><body>
+<main id="game" aria-label="Skate en tercera persona"></main>
+<section id="hud" aria-label="Marcador"><strong class="brand">COSTA LIBRE <small>MUNDO ABIERTO</small></strong>
+ <div class="speed"><output id="speed">0</output> <span>km/h</span></div>
+ <div class="scores"><span>Puntos <output id="score">0</output></span><span>Monedas <output id="coins">0</output></span></div></section>
+<p id="status" role="status">Cargando…</p>
+<p id="help">WASD/flechas · Espacio ollie · Mayús derrape · 1-6 trucos · C cámara · R inicio · E interactuar · O misiones · Esc pausa</p>
+<aside id="world-hud" aria-label="Navegación"><div id="compass">N · 000°</div><div id="zone-name">Zona</div>
+ <canvas id="minimap" width="160" height="160"></canvas><div id="waypoint"></div><div id="surface">Asfalto</div><div id="qa-state"></div>
+ <button id="map-toggle" class="bt" type="button" aria-expanded="true">Mapa (M)</button></aside>
+<div id="zone-banner" hidden></div><div id="challenge" hidden></div>
+<section id="dialog" hidden><h3 id="dlg-name"></h3><p id="dlg-text"></p>
+ <div class="dlg-btns"><button class="bt" id="dlg-a" type="button">Aceptar</button><button class="bt" id="dlg-b" type="button">Apostar 50</button><button class="bt" id="dlg-c" type="button">Rechazar</button></div></section>
+<section id="touch" aria-label="Controles táctiles"><div id="stick" role="group" aria-label="Joystick"><div id="knob"></div></div>
+ <div class="buttons"><button data-control="KeyC" type="button">Cámara</button><button data-control="KeyR" type="button">Inicio</button><button data-control="KeyE" type="button">Hablar</button><button data-control="ShiftLeft" type="button">Derrape</button>
+  <button data-control="Digit1" type="button">Flip</button><button data-control="Digit2" type="button">Heel</button><button data-control="Digit3" type="button">Shove</button><button data-control="Digit4" type="button">360</button>
+  <button data-control="Digit5" type="button">Grab</button><button data-control="Digit6" type="button">Nose</button><button class="jump" data-control="Space" type="button">Ollie</button></div></section>
+<div id="load"><h1>COSTA LIBRE</h1><div class="bar"><i id="loadbar"></i></div><p id="loadtxt">Cargando…</p></div>
+<pre id="err" hidden></pre>
+<script>
+window.addEventListener("error",function(e){var b=document.getElementById("err");b.hidden=false;b.textContent="Error: "+e.message+" ("+String(e.filename||"").split("/").pop()+":"+e.lineno+")\n"+b.textContent;});
+setTimeout(function(){if(!window.__clStarted){var b=document.getElementById("err");b.hidden=false;b.textContent="El juego no terminó de arrancar. Revisa que tengas Internet (se descarga Three.js) y que t.js esté en la misma carpeta.\n"+b.textContent;}},12000);
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
+<script src="t.js"></script>
+<script>if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
+</body></html>
